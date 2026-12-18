@@ -1,6 +1,6 @@
 # Icons Reference
 
-Discourse uses Font Awesome 6 Free (solid, regular, brands) plus custom Discourse icons by default. Sites can optionally use Lucide icons via the `discourse-lucide-icons` theme component.
+Discourse uses Font Awesome 7 Free (solid, regular, brands) plus custom Discourse icons by default. Sites can optionally use Lucide icons via the `discourse-lucide-icons` theme component.
 
 Icons not in the default set must be added via `svg_icons` in `about.json`:
 
@@ -13,6 +13,8 @@ Icons not in the default set must be added via `svg_icons` in `about.json`:
 ```
 
 ## Default Font Awesome Icons
+
+A selection of the default set. The full list is `SVG_ICONS` in core's `lib/svg_sprite.rb`.
 
 ### Solid (no prefix)
 

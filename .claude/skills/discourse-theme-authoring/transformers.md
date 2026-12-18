@@ -12,11 +12,12 @@ api.registerValueTransformer("transformer-name", ({ value, context }) => {
 });
 ```
 
-### All Value Transformers (84)
+### Value Transformers (selection)
+
+The full, current list is `VALUE_TRANSFORMERS` in core's `frontend/discourse/app/lib/registry/transformers.ts`; check there before using a name.
 
 | Transformer | Description |
 |-------------|-------------|
-| `admin-onboarding-start-posting-options` | Admin onboarding posting options |
 | `admin-plugin-icon` | Plugin icon in admin |
 | `admin-reports-show-query-params` | Report query parameters |
 | `bulk-select-in-nav-controls` | Bulk select in navigation |
@@ -76,7 +77,6 @@ api.registerValueTransformer("transformer-name", ({ value, context }) => {
 | `post-meta-data-infos` | Post metadata infos |
 | `post-meta-data-poster-name-suppress-similar-name` | Suppress similar poster name |
 | `post-notice-component` | Post notice component |
-| `post-share-url` | Post share URL |
 | `post-show-topic-map` | Show topic map |
 | `post-small-action-class` | Small action CSS class |
 | `post-small-action-custom-component` | Small action custom component |
@@ -96,7 +96,6 @@ api.registerValueTransformer("transformer-name", ({ value, context }) => {
 | `topic-list-item-expand-pinned` | Topic list expand pinned |
 | `topic-list-item-mobile-layout` | Topic list item mobile layout |
 | `topic-list-item-style` | Topic list item style |
-| `topic-url-for-post-number` | Topic URL for post number |
 | `user-field-components` | User field components |
 | `user-menu-notification-item-acting-user-avatar` | User menu notification avatar |
 | `user-notes-modal-subtitle` | User notes modal subtitle |
@@ -115,7 +114,9 @@ api.registerBehaviorTransformer("transformer-name", ({ next, context }) => {
 });
 ```
 
-### All Behavior Transformers (9)
+### Behavior Transformers (selection)
+
+The full, current list is `BEHAVIOR_TRANSFORMERS` in the same registry file.
 
 | Transformer |
 |-------------|

@@ -1,6 +1,6 @@
 # CSS Variables Reference
 
-Discourse defines ~400 CSS custom properties. Override them in your theme's SCSS to customize appearance. These are applied at the `:root` level and cascade throughout the application.
+Discourse defines hundreds of CSS custom properties; this file lists the main groups. Override them in your theme's SCSS to customize appearance. These are applied at the `:root` level and cascade throughout the application.
 
 ```scss
 // In your theme SCSS:
@@ -64,11 +64,16 @@ Discourse defines ~400 CSS custom properties. Override them in your theme's SCSS
 ```
 --d-button-border, --d-button-border-radius, --d-button-transition
 
-Each variant (default, primary, danger, success, flat, transparent):
+Variants default, primary, danger, success:
 --d-button-{variant}-text-color, --d-button-{variant}-text-color--hover
 --d-button-{variant}-bg-color, --d-button-{variant}-bg-color--hover
 --d-button-{variant}-icon-color, --d-button-{variant}-icon-color--hover
 --d-button-{variant}-border, --d-button-{variant}-border--hover
+
+Variant flat: as above without border/border--hover, plus
+--d-button-flat-bg-color--focus, --d-button-flat-text-color--disabled
+
+Variant transparent: text-color, text-color--hover, icon-color, icon-color--hover only
 ```
 
 ## Inputs

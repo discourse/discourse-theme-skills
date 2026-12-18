@@ -172,7 +172,7 @@ import { block } from "discourse/blocks";
 import { ajax } from "discourse/lib/ajax";
 import { bind } from "discourse/lib/decorators";
 import { i18n } from "discourse-i18n";
-import BlockPanel from "../components/block-panel";
+import BlockPanel from "../components/block-panel.gjs";
 
 @block("theme:my-theme:leaderboard", {
   args: {
@@ -259,9 +259,9 @@ Keep shaping light and inline (`settings.banner_categories.split("|").filter(Boo
 ```javascript
 import BlockGroup from "discourse/blocks/builtin/block-group";
 import { apiInitializer } from "discourse/lib/api";
-import BlockFeaturedList from "../blocks/block-featured-list";
-import BlockLeaderboard from "../blocks/block-leaderboard";
-import BlockPromo from "../blocks/block-promo";
+import BlockFeaturedList from "../blocks/block-featured-list.gjs";
+import BlockLeaderboard from "../blocks/block-leaderboard.gjs";
+import BlockPromo from "../blocks/block-promo.gjs";
 
 export default apiInitializer((api) => {
   api.renderBlocks("homepage-blocks", [
@@ -321,7 +321,7 @@ These core outlets are always available:
 - `sidebar-blocks`
 - `sidebar-discovery`
 
-Plugins can register additional outlets via `api.registerBlockOutlet()`. Themes cannot register new outlets — they can only render into existing ones.
+Plugins and themes can register additional outlets via `api.registerBlockOutlet()` in a pre-initializer (before `freeze-block-registry`). Theme outlets are namespaced: `theme:<theme>:<outlet>`.
 
 `api.renderBlocks()` raises a `BlockError` for unknown outlets. If a theme targets an outlet that only exists on some core versions (e.g. one added by an in-progress core branch), guard the call:
 
@@ -609,7 +609,7 @@ Match by screen size using breakpoints (`sm`, `md`, `lg`, `xl`, `2xl`) and touch
 // Large screens only (lg and up)
 { type: "viewport", min: "lg" }
 
-// Small screens only (below sm)
+// Small screens only (below md)
 { type: "viewport", max: "sm" }
 
 // Medium to large screens
@@ -718,10 +718,14 @@ Use the test helpers from `discourse/tests/helpers/block-testing`:
 import {
   registerBlock,
   resetBlockRegistryForTesting,
+  withTestBlockRegistration,
 } from "discourse/tests/helpers/block-testing";
 
 module("My block tests", function (hooks) {
-  hooks.beforeEach(() => registerBlock(MyBlock));
+  // The registry is frozen after boot; register inside withTestBlockRegistration
+  hooks.beforeEach(() =>
+    withTestBlockRegistration(() => registerBlock(MyBlock))
+  );
   hooks.afterEach(() => resetBlockRegistryForTesting());
 });
 ```
@@ -733,7 +737,7 @@ module("My block tests", function (hooks) {
 | Calling `renderBlocks` in a pre-initializer        | Move to a plain `apiInitializer`                                                                                                                       |
 | Using `<MyBlock />` directly in a template         | Only `<BlockOutlet>` can render blocks                                                                                                                 |
 | Forgetting namespace in block name                 | Theme blocks must be `theme:theme-name:block-name`                                                                                                     |
-| Trying to register a custom outlet from a theme    | Themes cannot register outlets — only plugins can (requires pre-initializer phase)                                                                     |
+| Registering a custom outlet in a plain initializer | Call `api.registerBlockOutlet("theme:ns:name", …)` in a pre-initializer, before `freeze-block-registry`                                                |
 | Conditions array with OR logic using a plain array | Use `{ any: [...] }` for OR; plain array is always AND                                                                                                 |
 | Multiple blocks of same type without `id`          | Add `id` to each entry for stable DOM identity                                                                                                         |
 | Using `sizes` in viewport condition                | Use `min`/`max` breakpoints: `{ type: "viewport", min: "lg" }`                                                                                         |
