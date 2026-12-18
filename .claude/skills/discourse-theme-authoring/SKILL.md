@@ -8,9 +8,9 @@ description: Use when creating, developing, or modifying Discourse themes and th
 Themes and theme components are the primary way to customize Discourse's appearance and behavior without modifying core code. Themes can include SCSS stylesheets, JavaScript/Glimmer components, locale files, settings, and assets.
 
 For detailed reference data, see the sibling files in this directory:
-- `css-variables.md` — All ~400 CSS custom properties
+- `css-variables.md` — Core CSS custom properties, grouped
 - `icons.md` — Default icon list and icon system details
-- `transformers.md` — All value and behavior transformers
+- `transformers.md` — How value and behavior transformers work, with common names
 
 ## Scaffolding a New Theme
 
@@ -41,21 +41,45 @@ my-theme/
 │   └── en.yml                  # i18n translations
 ├── javascripts/
 │   └── discourse/
-│       └── api-initializers/
-│           └── my-theme.gjs    # Theme initializer
+│       └── api-initializers/   # Theme initializers
 ├── common/
 │   └── common.scss             # Common styles entry point
 ├── stylesheets/                # Additional SCSS files (importable)
 ├── assets/                     # Static assets (images, fonts)
-├── spec/                       # Ruby system tests
-├── test/                       # JS acceptance tests
-├── .discourse-compatibility    # Version mapping
-├── eslint.config.mjs
+├── spec/system/                # Ruby system tests (core_features_spec.rb)
+├── test/acceptance/            # JS acceptance tests
+├── .github/workflows/          # discourse-theme.yml, d-compat-branch.yml
+├── package.json                # Lint scripts, update-skeleton
+├── pnpm-lock.yaml
+├── pnpm-workspace.yaml
+├── eslint.config.mjs           # JS and template linting
 ├── stylelint.config.mjs
 ├── .prettierrc.cjs
-├── .template-lintrc.cjs
-└── package.json
+├── tsconfig.json
+├── Gemfile, .rubocop.yml, .streerc   # Ruby linting for specs
+└── README.md, LICENSE
 ```
+
+### Updating Tooling in an Existing Theme
+
+**To add or refresh linting and tooling in an existing theme, run the skeleton's update script. Never copy `package.json` or config files from another theme.**
+
+```bash
+pnpm update-skeleton   # runs pnpx @discourse/update-skeleton@latest
+```
+
+It brings the theme's tooling files in line with the current `discourse-theme-skeleton`: `package.json`, `pnpm-lock.yaml`, lint configs, `tsconfig.json`, the Ruby lint files (`Gemfile`, `.rubocop.yml`, `.streerc`) and the GitHub workflows. It also runs `pnpm install` and `bundle install`, so it installs gems on the machine. Say so before running it.
+
+If the theme has no `package.json` yet, take it from the skeleton first so the script exists.
+
+Afterwards, run the steps the script prints:
+
+```bash
+pnpm lint:fix
+pnpm lint
+```
+
+Lint fixes can switch imports to newer core APIs (for example `discourse/ui-kit/d-button`, `trustHTML`). If they do, raise `minimum_discourse_version` in `about.json` to the first core release that has them.
 
 ### about.json
 
@@ -113,7 +137,7 @@ Full themes can define color schemes in `about.json`. These appear in the admin 
 }
 ```
 
-Color values are hex without the `#` prefix. These 10 base colors generate the full set of color scale variables (`--primary-low`, `--tertiary-hover`, etc.).
+Color values are hex without the `#` prefix. Two more base colors, `selected` and `hover`, are optional: core derives them from `primary` and `secondary` when a scheme leaves them out. The base colors generate the full set of color scale variables (`--primary-low`, `--tertiary-hover`, etc.).
 
 To restrict the color scheme picker to only this theme's schemes, use:
 
@@ -369,6 +393,7 @@ en:
 `themePrefix` is automatically injected in `.gjs` files — no import needed. It resolves the key under the theme's namespace (`theme_translations.{themeId}.{key}`).
 
 ```gjs
+import DButton from "discourse/ui-kit/d-button";
 import { i18n } from "discourse-i18n";
 
 <template>
@@ -379,7 +404,7 @@ import { i18n } from "discourse-i18n";
   {{i18n (themePrefix "homepage.topic_count") count=@topicCount}}
 
   {{! Passing theme string key to a component }}
-  <DButton @label={{theme-prefix "homepage.welcome"}} />
+  <DButton @label={{themePrefix "homepage.welcome"}} />
 </template>
 ```
 
@@ -631,7 +656,7 @@ Pull modifier values from a theme setting:
 
 ## Font Awesome Icons
 
-Discourse uses Font Awesome 6 Free (solid, regular, brands) plus custom Discourse icons. See `icons.md` for the full default icon list.
+Discourse uses Font Awesome 7 Free (solid, regular, brands) plus custom Discourse icons. See `icons.md` for the full default icon list.
 
 ### Icon Name Conventions
 
@@ -709,7 +734,7 @@ api.registerBehaviorTransformer("topic-list-item-click", ({ next, context }) => 
 
 ## CSS Variables
 
-Discourse defines ~400 CSS custom properties. Override them in your theme's SCSS — on `:root`, never `body`. See `css-variables.md` for the full listing.
+Discourse defines hundreds of CSS custom properties. Override them in your theme's SCSS — on `:root`, never `body`. See `css-variables.md` for the full listing.
 
 ### Theme Tokens
 
@@ -804,15 +829,16 @@ Only skip examples when the failure is caused by intentional theme behavior, not
 | Theme settings model | `app/models/theme_setting.rb` |
 | Settings type managers | `lib/theme_settings_manager/*.rb` |
 | SVG sprite / icon system | `lib/svg_sprite.rb` |
-| Icon library (frontend) | `frontend/discourse/app/lib/icon-library.js` |
+| Icon library (frontend) | `frontend/discourse/app/lib/icon-library.ts` |
 | Container SCSS library | `app/assets/stylesheets/lib/container.scss` |
 | Viewport SCSS library | `app/assets/stylesheets/lib/viewport.scss` |
 | Breakpoint scale | `app/assets/stylesheets/lib/breakpoints.scss` |
-| Capabilities service (viewport JS) | `frontend/discourse/app/services/capabilities.js` |
+| Capabilities service (viewport JS) | `frontend/discourse/app/services/capabilities.ts` |
 | Color definitions | `app/assets/stylesheets/color_definitions.scss` |
 | Plugin API (transformers) | `frontend/discourse/app/lib/plugin-api.gjs` |
-| Transformer system | `frontend/discourse/app/lib/transformer.js` |
-| BEM CSS guidelines | `docs/developer-guides/docs/03-code-internals/25-css-guidelines-bem.md` |
+| Transformer system | `frontend/discourse/app/lib/transformer.ts` |
+| Transformer names (registry) | `frontend/discourse/app/lib/registry/transformers.ts` |
+| BEM CSS guidelines | `docs/developer-guides/docs/03-code-internals/26-css-guidelines-bem.md` |
 | Theme docs | `docs/developer-guides/docs/05-themes-components/` |
 | themePrefix helper | `frontend/discourse/app/helpers/theme-prefix.js` |
 | theme-i18n helper | `frontend/discourse/app/helpers/theme-i18n.js` |
